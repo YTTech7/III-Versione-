@@ -6,12 +6,13 @@ import java.util.Collections;
 import java.util.List;
 
 public class ApplicationState implements Serializable {
-	private static final long serialVersionUID = 2L;
+	private static final long serialVersionUID = 4L;
     private static transient ApplicationState instance;
     
     
     // attibuti della classe
     private final List<Configurator> configurators  = new ArrayList<>();
+    private final List<Fruitore>     fruitori      = new ArrayList<>();
     private final List<BaseField>    baseFields     = new ArrayList<>();
     private final List<CommonField>  commonFields   = new ArrayList<>();
     private final List<Category>     categories     = new ArrayList<>();
@@ -38,6 +39,30 @@ public class ApplicationState implements Serializable {
         assert loaded != null;
         instance = loaded;
     }
+    
+    
+    // ----------------------------------------------------------------
+    // Fruitori (V3)
+    // ----------------------------------------------------------------
+
+    /**
+     * Vista immutabile dei fruitori.
+     * Per aggiungere un fruitore usare addFruitore().
+     */
+    public List<Fruitore> getFruitori() {
+        return Collections.unmodifiableList(fruitori);
+    }
+
+    /**
+     * Aggiunge un fruitore alla lista.
+     * Usato esclusivamente da FruitoreService.
+     * @pre fruitore != null
+     */
+    public void addFruitore(Fruitore fruitore) {
+        assert fruitore != null;
+        fruitori.add(fruitore);
+    }
+    
 
     // ----------------------------------------------------------------
     // Configurators — raw list access

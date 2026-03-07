@@ -165,9 +165,10 @@ public class ProposalService {
         // Ri-valida (per sicurezza: le date potrebbero essere scadute)
         validate(proposal, baseFields, commonFields);
 
-        // Pubblica
-        proposal.setState(ProposalState.APERTA);
-        proposal.setPublishDate(LocalDate.now());
+        // Pubblica: usa transitionTo() che aggiorna anche lo stateHistory (V3)
+        LocalDate today = LocalDate.now();
+        proposal.setPublishDate(today);
+        proposal.transitionTo(ProposalState.APERTA, today);
         state.getProposalsMutable().add(proposal);
 
         assert proposal.getState() == ProposalState.APERTA;

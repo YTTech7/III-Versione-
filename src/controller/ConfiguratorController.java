@@ -13,21 +13,6 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * ConfiguratorController V2.
- *
- * CORREZIONI rispetto alla versione precedente:
- *
- *   1. login() — le credenziali predefinite aprono SEMPRE una nuova
- *      registrazione, non solo al primissimo avvio. Questo permette
- *      di aggiungere più configuratori al gruppo nel tempo.
- *      (Specifica: "comunicate a ciascun nuovo configuratore autorizzato
- *      a registrarsi")
- *
- *   2. initBaseFieldsIfNeeded() — mostra i campi base al configuratore
- *      prima di confermare, invece di inizializzarli silenziosamente.
- *      (Specifica: "deve essere fornito all'applicazione al suo primo avvio")
- */
 public class ConfiguratorController {
 
     private final ConsoleUI            ui;
@@ -58,17 +43,13 @@ public class ConfiguratorController {
         this.pm              = pm;
     }
 
+    
     // ================================================================
     // LOGIN / LOGOUT  (UC-01, UC-02)
     // ================================================================
 
     /**
      * Gestisce il flusso di login.
-     *
-     * CORREZIONE: le credenziali predefinite aprono sempre una nuova
-     * registrazione — non è più condizionale a isFirstEverLaunch().
-     * Questo permette al sistema di avere più configuratori nel gruppo.
-     *
      * @return true se il configuratore è autenticato e pronto ad operare
      * @post se ritorna true: currentConfigurator != null
      */
@@ -87,7 +68,7 @@ public class ConfiguratorController {
         String username = ui.readString("Username");
         String password = ui.readString("Password");
 
-        // ── CORREZIONE: credenziali predefinite → sempre nuova registrazione ──
+        // ── credenziali predefinite → sempre nuova registrazione ──
         // Non importa se è il primo avvio o il decimo:
         // le credenziali predefinite identificano sempre un nuovo configuratore
         // che deve scegliere le sue credenziali personali.
@@ -163,7 +144,7 @@ public class ConfiguratorController {
     /**
      * Inizializza i campi base se non ancora fatto.
      *
-     * CORREZIONE: mostra i campi al configuratore prima di confermare,
+     * mostra i campi al configuratore prima di confermare,
      * invece di inizializzarli silenziosamente.
      * (Specifica: "deve essere fornito all'applicazione al suo primo avvio")
      */
@@ -273,7 +254,7 @@ public class ConfiguratorController {
     
     
     // ================================================================
-    // COMMON FIELDS  (UC-04, 05, 06) — invariati
+    // CAMPI COMUNI  (UC-04, 05, 06)
     // ================================================================
 
     public void manageCommonFields() {
@@ -342,7 +323,7 @@ public class ConfiguratorController {
     }
 
     // ================================================================
-    // CATEGORIES  (UC-07, 08, 09, 10) — invariati
+    // GESTIONE CATEGORIA  (UC-07, 08, 09, 10)
     // ================================================================
 
     public void manageCategories() {
@@ -590,6 +571,71 @@ public class ConfiguratorController {
             ui.printBlank();
         }
     }
+    
+    // ================================================================
+    // ARCHIVIO PROPOSTE  (UC-21)
+    // ================================================================
+
+    /**
+     * Mostra l'archivio completo delle proposte di tutte le categorie
+     * e di tutti gli stati (APERTA, CONFERMATA, ANNULLATA, CONCLUSA).
+     */
+    public void handleViewArchive() {
+        ui.printTitle("Archivio Proposte");
+
+        List<Proposal> tutte = model.ApplicationState.getInstance().getProposals();
+
+        if (tutte.isEmpty()) {
+            ui.printInfo("(archivio vuoto — nessuna proposta pubblicata)");
+            return;
+        }
+
+        ui.printInfo("Proposte in archivio: " + tutte.size());
+        ui.printBlank();
+
+        List<Category> categorie = categoryService.getCategories();
+
+        for (Category cat : categorie) {
+            List<Proposal> dellaCategoria = tutte.stream()
+                    .filter(p -> p.getCategory().getName()
+                                  .equalsIgnoreCase(cat.getName()))
+                    .collect(java.util.stream.Collectors.toList());
+
+            if (dellaCategoria.isEmpty()) continue;
+
+            ui.printSection("Categoria: " + cat.getName().toUpperCase()
+                + "  (" + dellaCategoria.size() + " proposta/e)");
+
+            for (int i = 0; i < dellaCategoria.size(); i++) {
+                Proposal p = dellaCategoria.get(i);
+                java.time.format.DateTimeFormatter df =
+                    java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+                ui.print(String.format("  [%d] %s", i + 1, p.getTitle()));
+                ui.print(String.format("      %-26s %s",
+                    "Stato attuale:", p.getState()));
+                ui.print(String.format("      %-26s %s",
+                    "Pubblicata il:",
+                    p.getPublishDate() != null ? p.getPublishDate().format(df) : "—"));
+                ui.print(String.format("      %-26s %d / %s",
+                    "Iscritti:",
+                    p.getRegistrationCount(),
+                    p.getParticipantsStr()));
+
+                // Storico passaggi di stato (V3)
+                List<model.StateChange> storia = p.getStateHistory();
+                if (!storia.isEmpty()) {
+                    ui.print("      Storico stati:");
+                    for (model.StateChange sc : storia) {
+                        ui.print(String.format("        → %-15s il %s",
+                            sc.getState(), sc.getDate().format(df)));
+                    }
+                }
+                ui.printBlank();
+            }
+        }
+    }
+
     // ================================================================
     // HELPERS PRIVATI
     // ================================================================

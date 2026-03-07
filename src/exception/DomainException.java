@@ -1,8 +1,7 @@
 package exception;
 
 /**
- * Base class for all domain exceptions in this application.
- * Using checked exceptions so the compiler forces callers to handle them.
+ * Superclasse per tutte le eccezioni della nostra applicazione
  */
 public class DomainException extends Exception {
 	private static final long serialVersionUID = 1L;

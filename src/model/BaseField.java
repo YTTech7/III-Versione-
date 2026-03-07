@@ -3,13 +3,6 @@ package model;
 /**
  * Rappresenta un campo base. I campi base sono comuni a tutte le categorie
  * e immutabili dopo la creazione (nome, tipo e obbligatorietà non modificabili).
- *
- * Dalla specifica: i campi base sono definiti nella sezione GENERALITÀ
- * e alcuni sono obbligatori, altri facoltativi (es. Ora, Quota individuale,
- * Data conclusiva sono facoltativi).
- *
- * CORREZIONE: aggiunto costruttore a 3 parametri per permettere di specificare
- * l'obbligatorietà, visto che non tutti i campi base sono obbligatori.
  */
 public class BaseField extends Field {
 
